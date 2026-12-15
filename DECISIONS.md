@@ -48,9 +48,8 @@
 ### What I did not do (deliberate or pending)
 - **Docker / Compose** — optional in the brief; skipped in favour of a direct Python run.
 - **Push/SMS/WhatsApp/email notifications** — alerts are in-app/API only (LAN-only, no cloud).
-- **Final typed write-up** — **must be authored by the candidate in their own words** (AI-authorship
-  checked). A fillable template is included at `FINAL_WRITEUP.docx`; it is intentionally left
-  blank for the candidate to complete.
+- **Final typed write-up** — **authored by the candidate in their own words** (AI-authorship
+  checked) and saved at `FINAL_WRITEUP.docx`.
 - Multi-tenant users, password hashing, audit export, DB migrations, pagination, automated
   backups, CT-ratio recalibration UI — out of scope for this slice.
 
