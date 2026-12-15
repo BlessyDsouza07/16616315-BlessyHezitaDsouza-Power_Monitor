@@ -36,6 +36,11 @@ Create a folder and then can you connect it to my already existing repo?
 This is exactly the repo i need you to connect to. Let it remain public. Keep updating the .md files as per the plan. Let commits be done regularly. Now build the necessary project as per the plan in increments.
 ```
 
+### Entry 7 — UI design refinement
+```
+The project has been built according to the plan but it looks a little too AI generated so get some actual design for the app that looks like it has been developed by a professional UI/UX designer.
+```
+
 ---
 
 ## Notes on tool usage
