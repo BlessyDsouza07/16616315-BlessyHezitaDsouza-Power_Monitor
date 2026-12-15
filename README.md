@@ -176,6 +176,7 @@ q4-power-monitor/
 ├── DESIGN.md              ← architecture, data model, algorithms, trade-offs
 ├── ASSUMPTIONS.md         ← numbered assumptions (timezones, resets, thresholds, roles…)
 ├── DECISIONS.md           ← What works/partly/not done + ADRs + Where AI was wrong
+├── FINAL_WRITEUP.docx     ← fillable candidate-authored final write-up template
 ├── PROMPTS.md             ← raw AI prompt log (chronological)
 ├── requirements.txt
 ├── app/
@@ -207,8 +208,9 @@ q4-power-monitor/
 - `docker-compose.yml` — intentionally absent (Docker optional and not used).
 - **Final typed write-up** — the brief requires a short typed document explaining design
   choices, trade-offs and where the AI tool helped or misled, **written by the candidate in their
-  own words** (AI-authorship checked). It is intentionally **not** generated here; add it as
-  `FINAL_WRITEUP.md` (or `.pdf`/`.docx`) in this folder before submitting.
+  own words** (AI-authorship checked). A fillable Word template is provided at
+  `FINAL_WRITEUP.docx` — replace every bracketed placeholder with your own answers and delete the
+  grey guidance lines before submitting. It is intentionally **not** pre-written here.
 - **`PROMPTS.md`** must contain every raw AI prompt sent during the assessment. Existing entries
   are logged; append any new prompts (including follow-ups and failed attempts) chronologically.
 
