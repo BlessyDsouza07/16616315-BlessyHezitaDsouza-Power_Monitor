@@ -7,9 +7,9 @@
    and chronological order agree.
 3. **Duplicates** — `packet_id` is the idempotency key. First write wins; later packets with the
    same id are ignored (even if values differ) and reported as duplicates. Raw rows are append-only.
-4. **Fault definition** — a packet is a fault when `kw` is `null`/negative (`-999`) or
-   `kwh_total` is `null`. Faults are stored, counted per meter from raw telemetry, and excluded
-   from kWh, cost and peak-kW calculations.
+4. **Fault definition** — a packet is a fault when `kw` is `null`/negative (`-999`), `kwh_total`
+   is `null`, or `kwh_total` is negative. Faults are stored, counted per meter from raw telemetry,
+   and excluded from kWh, cost and peak-kW calculations.
 5. **Corrections** — manual corrections are append-only ledger entries targeting a `packet_id`
    and field (`kw` or `kwh_total`), with `reason` and `created_by`. The latest correction per
    (packet, field) wins for reports/alerts. Raw telemetry is never changed. Fault counts always
@@ -37,9 +37,11 @@
     machine. Idle waste is the energy of slices whose held state at slice start is IDLE. No state
     or waste is inferred before a machine's first reading or after its last reading.
 13. **Idle alert** — an IDLE episode runs from the reading where the machine enters IDLE until the
-    first later reading where it is not IDLE. Alert only if the episode lasts **more than 15
-    minutes**; one alert per episode; an unclosed episode at end of data is not alerted until a
-    closing reading arrives. Sample feed: 06:00 idle → 06:10 cutting = 10 min → no alert.
+    first later reading where it is not IDLE (held-state duration). Alert only if the episode
+    lasts **more than 15 minutes**; one alert per episode. If the episode is still open at the
+    last reading, it alerts only when the observed idle readings themselves span more than 15
+    minutes (a single trailing idle reading has no known duration and does not alert). Sample
+    feed: 06:00 idle → 06:10 cutting = 10 min → no alert.
 14. **Overload debounce** — sustained overload requires `kw > rated_max` to last **≥ 60 seconds**
     (first overload reading to closing non-overload reading, or to last high reading if open).
     An 8-second startup spike is suppressed. Threshold is a single constant
@@ -66,3 +68,9 @@
 22. **Sample feed** — the brief's 12 entries include one duplicate, so 11 unique packets; they
     are loaded via `POST /api/sample/load` or `python -m app.load_sample`. Loading is idempotent.
 23. **UI language/currency** — English, Rs (INR), IST display.
+24. **Unmapped meters** — a packet from a meter with no assignment at its timestamp is still
+    stored immutably and counted in raw faults if faulty, but it is excluded from machine
+    timelines, energy intervals, reports and alerts. The same applies to the pre-assignment
+    portion of an interval when an assignment starts mid-interval.
+25. **Assignment mid-interval** — intervals are also split at meter-assignment `valid_from` /
+    `valid_to` instants, and only slices whose start has an active assignment are attributed.

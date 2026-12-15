@@ -36,12 +36,6 @@ Create a folder and then can you connect it to my already existing repo?
 This is exactly the repo i need you to connect to. Let it remain public. Keep updating the .md files as per the plan. Let commits be done regularly. Now build the necessary project as per the plan in increments.
 ```
 
-### Entry 7 — Build step: initial docs + implementation
-```
-(Assistant proceeded to write DESIGN.md, ASSUMPTIONS.md, PROMPTS.md, then implement the
-project in increments per the plan. No additional user prompt was sent for this step.)
-```
-
 ---
 
 ## Notes on tool usage

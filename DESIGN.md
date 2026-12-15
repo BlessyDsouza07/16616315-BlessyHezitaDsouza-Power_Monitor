@@ -84,8 +84,10 @@ Stable ID: `<TYPE>:<machine_id>:<start_utc seconds>Z`.
   start if still open. Alert only if duration **≥ 60 s** (`OVERLOAD_DEBOUNCE_SECONDS`).
   An 8-second spike (PKT-004 17.5 kW → PKT-005 6.1 kW) is 8 s < 60 s → suppressed.
 - **IDLE** — episode of held `IDLE` state. Alert once the episode duration exceeds **15 min**
-  (900 s). Requires a later non-idle reading to close the episode; one alert per episode.
-  Sample PKT-001 (idle 06:00) → PKT-003 (cutting 06:10) = 10 min → no alert.
+  (900 s); one alert per episode. An episode closed by a non-idle reading uses that closing time;
+  a still-open episode at end of data alerts only if the observed idle span itself exceeds 15 min
+  (a single trailing reading cannot alert). Sample PKT-001 (idle 06:00) → PKT-003 (cutting
+  06:10) = 10 min → no alert.
 - **TRIP** — an odometer reset detected between consecutive valid readings of a meter, mapped to
   the machine at reset time. One alert per reset event.
 - One alert per episode/event; acknowledgement and RCA note stored in `alert_acks` with user and
@@ -94,8 +96,9 @@ Stable ID: `<TYPE>:<machine_id>:<start_utc seconds>Z`.
 ## 6. Reports & API
 - `GET /api/reports/summary?date=YYYY-MM-DD` (default latest data date): per-shift, per-cell and
   per-machine **kWh, cost by tariff, idle kWh + idle cost, peak kW** (max valid effective kW);
-  top-3 energy-wasting machines (ranked by idle kWh) per shift and for the ISO week (Mon–Sun IST);
-  raw fault counts per meter. Corrections are folded into effective readings automatically.
+  top-3 energy-wasting machines (ranked by idle kWh) per shift and for the week (Mon–Sun IST by
+  shift-attribution date); raw fault counts per meter. Corrections are folded into effective
+  readings automatically. Unmapped meter readings are stored raw but excluded from reports/alerts.
 - Raw ingest: `POST /api/ingest` (single object or array, open on LAN); returns inserted /
   duplicate / fault / rejected counts. `GET /api/raw` shows raw + effective + fault flag.
 - Other: `/api/machines` (latest state), `/api/alerts` + `/api/alerts/{id}/ack`,
