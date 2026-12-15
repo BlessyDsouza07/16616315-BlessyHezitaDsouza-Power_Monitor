@@ -41,6 +41,11 @@ This is exactly the repo i need you to connect to. Let it remain public. Keep up
 The project has been built according to the plan but it looks a little too AI generated so get some actual design for the app that looks like it has been developed by a professional UI/UX designer.
 ```
 
+### Entry 8 — Remaining work check
+```
+now as per the plan what is let to be done? [log this]
+```
+
 ---
 
 ## Notes on tool usage
