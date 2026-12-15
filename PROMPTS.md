@@ -46,6 +46,11 @@ The project has been built according to the plan but it looks a little too AI ge
 now as per the plan what is let to be done? [log this]
 ```
 
+### Entry 9 — Fillable final write-up template
+```
+For the final write up part add a .docx file to the repo which I can fill later on. commit this. [Log it]
+```
+
 ---
 
 ## Notes on tool usage
