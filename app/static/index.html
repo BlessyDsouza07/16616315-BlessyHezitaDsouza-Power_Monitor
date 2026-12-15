@@ -3,422 +3,282 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>CNC Power &amp; Energy Monitor — Unit-2</title>
-  <style>
-    :root {
-      --bg: #f1f5f9;
-      --card: #ffffff;
-      --ink: #0f172a;
-      --muted: #64748b;
-      --line: #e2e8f0;
-      --brand: #0f766e;
-      --brand-dark: #115e59;
-      --danger: #dc2626;
-      --warn: #d97706;
-      --ok: #059669;
-      --off: #64748b;
-      --shadow: 0 1px 2px rgba(15, 23, 42, .06), 0 4px 14px rgba(15, 23, 42, .05);
-    }
-    * { box-sizing: border-box; }
-    html, body { margin: 0; padding: 0; }
-    body {
-      font-family: Inter, "Segoe UI", system-ui, -apple-system, Roboto, Helvetica, Arial, sans-serif;
-      background: var(--bg);
-      color: var(--ink);
-      font-size: 14px;
-      line-height: 1.45;
-    }
-    h1, h2, h3 { margin: 0; font-weight: 650; letter-spacing: -.01em; }
-    p { margin: 0; }
-    .hidden { display: none !important; }
-    .muted { color: var(--muted); font-size: 12.5px; }
-    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12.5px; }
-
-    /* ---------- Login ---------- */
-    .login-wrap {
-      min-height: 100vh;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 24px;
-      background: radial-gradient(circle at top left, #ccfbf1 0, #f1f5f9 42%, #e2e8f0 100%);
-    }
-    .login-card {
-      width: 100%;
-      max-width: 440px;
-      background: var(--card);
-      border: 1px solid var(--line);
-      border-radius: 16px;
-      padding: 30px;
-      box-shadow: var(--shadow);
-    }
-    .login-card .logo { font-size: 28px; margin-bottom: 10px; }
-    .login-card h1 { font-size: 21px; }
-    .login-card .sub { color: var(--muted); margin: 4px 0 22px; }
-    .login-card label { display: block; font-size: 12.5px; font-weight: 600; color: var(--muted); margin-bottom: 6px; }
-    input, select, textarea {
-      width: 100%;
-      padding: 9px 11px;
-      border: 1px solid #cbd5e1;
-      border-radius: 8px;
-      font: inherit;
-      color: var(--ink);
-      background: #fff;
-    }
-    input:focus, select:focus, textarea:focus { outline: 2px solid #99f6e4; border-color: var(--brand); }
-    .login-card input { letter-spacing: .35em; font-size: 18px; text-align: center; }
-    .login-card .btn { width: 100%; margin-top: 12px; padding: 10px 14px; }
-    .hint { margin-top: 18px; padding-top: 14px; border-top: 1px dashed var(--line); font-size: 12px; color: var(--muted); line-height: 1.7; }
-    .error { color: var(--danger); font-size: 12.5px; min-height: 18px; margin-top: 8px; }
-
-    /* ---------- Buttons ---------- */
-    .btn {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-      border: 1px solid transparent;
-      border-radius: 8px;
-      padding: 7px 12px;
-      font: inherit;
-      font-size: 13px;
-      font-weight: 600;
-      cursor: pointer;
-      background: #e2e8f0;
-      color: var(--ink);
-      transition: background .15s ease, border-color .15s ease, opacity .15s ease;
-    }
-    .btn:hover { background: #cbd5e1; }
-    .btn:disabled { opacity: .55; cursor: not-allowed; }
-    .btn.primary { background: var(--brand); color: #fff; }
-    .btn.primary:hover { background: var(--brand-dark); }
-    .btn.ghost { background: rgba(255, 255, 255, .1); color: #e2e8f0; border-color: rgba(255, 255, 255, .2); }
-    .btn.ghost:hover { background: rgba(255, 255, 255, .2); }
-    .btn.small { padding: 5px 9px; font-size: 12px; }
-
-    /* ---------- Shell ---------- */
-    .topbar {
-      background: #0f172a;
-      color: #f8fafc;
-      padding: 14px 26px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 16px;
-      flex-wrap: wrap;
-    }
-    .brand { display: flex; align-items: center; gap: 12px; }
-    .brand .logo {
-      width: 38px; height: 38px; border-radius: 10px;
-      display: flex; align-items: center; justify-content: center;
-      background: #0f766e; font-size: 19px;
-    }
-    .brand h1 { font-size: 16.5px; }
-    .brand p { font-size: 12px; color: #94a3b8; margin-top: 1px; }
-    .top-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-    .user-badge {
-      background: rgba(255, 255, 255, .1);
-      border: 1px solid rgba(255, 255, 255, .18);
-      border-radius: 999px;
-      padding: 5px 11px;
-      font-size: 12.5px;
-      color: #f1f5f9;
-    }
-    .tabs {
-      background: #fff;
-      border-bottom: 1px solid var(--line);
-      padding: 0 26px;
-      display: flex;
-      gap: 4px;
-      overflow-x: auto;
-    }
-    .tab {
-      appearance: none;
-      border: 0;
-      background: transparent;
-      padding: 12px 14px;
-      font: inherit;
-      font-weight: 600;
-      font-size: 13px;
-      color: var(--muted);
-      cursor: pointer;
-      border-bottom: 2px solid transparent;
-      white-space: nowrap;
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-    }
-    .tab:hover { color: var(--ink); }
-    .tab.active { color: var(--brand); border-bottom-color: var(--brand); }
-    .pill {
-      background: var(--danger);
-      color: #fff;
-      border-radius: 999px;
-      font-size: 10.5px;
-      padding: 1px 6px;
-      font-weight: 700;
-    }
-    main { max-width: 1220px; margin: 0 auto; padding: 22px 26px 60px; }
-    .tab-panel { display: none; }
-    .tab-panel.active { display: block; }
-    .section-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-bottom: 12px; flex-wrap: wrap; }
-    .section-head h2 { font-size: 18px; }
-    .card {
-      background: var(--card);
-      border: 1px solid var(--line);
-      border-radius: 12px;
-      padding: 16px 18px;
-      box-shadow: var(--shadow);
-    }
-    .note {
-      background: #f0fdfa;
-      border: 1px solid #99f6e4;
-      color: #134e4a;
-      border-radius: 10px;
-      padding: 10px 13px;
-      font-size: 12.5px;
-      margin-bottom: 14px;
-    }
-    .note.warn { background: #fffbeb; border-color: #fde68a; color: #78350f; }
-
-    /* ---------- Grids / summaries ---------- */
-    .summary-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin-bottom: 18px; }
-    .summary-card {
-      background: var(--card);
-      border: 1px solid var(--line);
-      border-radius: 12px;
-      padding: 13px 15px;
-      box-shadow: var(--shadow);
-    }
-    .summary-card .label { color: var(--muted); font-size: 11.5px; font-weight: 600; text-transform: uppercase; letter-spacing: .04em; }
-    .summary-card .value { font-size: 21px; font-weight: 700; margin-top: 4px; }
-    .summary-card .sub { font-size: 11.5px; color: var(--muted); margin-top: 2px; }
-    .cell-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(330px, 1fr)); gap: 14px; }
-    .cell-card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 14px; box-shadow: var(--shadow); }
-    .cell-title { font-weight: 700; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: baseline; }
-    .machine-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-    .machine-card {
-      border: 1px solid var(--line);
-      border-left: 4px solid var(--off);
-      border-radius: 9px;
-      padding: 10px 11px;
-      background: #f8fafc;
-    }
-    .machine-card .m-top { display: flex; justify-content: space-between; align-items: center; gap: 6px; }
-    .machine-card .m-id { font-weight: 750; font-size: 14px; }
-    .machine-card .m-type { font-size: 11px; color: var(--muted); margin-top: 1px; }
-    .machine-card .m-kw { font-size: 16px; font-weight: 700; margin-top: 7px; }
-    .machine-card .m-meta { font-size: 11px; color: var(--muted); margin-top: 3px; }
-    .machine-card[data-state="CUTTING"] { border-left-color: var(--ok); }
-    .machine-card[data-state="IDLE"] { border-left-color: var(--warn); }
-    .machine-card[data-state="OVERLOAD"] { border-left-color: var(--danger); }
-    .badge {
-      display: inline-flex; align-items: center;
-      border-radius: 999px;
-      padding: 2px 8px;
-      font-size: 10.5px;
-      font-weight: 750;
-      letter-spacing: .03em;
-      background: #e2e8f0;
-      color: #334155;
-      white-space: nowrap;
-    }
-    .badge.state-CUTTING { background: #d1fae5; color: #065f46; }
-    .badge.state-IDLE { background: #fef3c7; color: #92400e; }
-    .badge.state-OFF { background: #e2e8f0; color: #475569; }
-    .badge.state-OVERLOAD { background: #fee2e2; color: #991b1b; }
-    .badge.state-NO_DATA { background: #f1f5f9; color: #64748b; }
-    .badge.OPEN { background: #fee2e2; color: #991b1b; }
-    .badge.ACKNOWLEDGED { background: #d1fae5; color: #065f46; }
-    .badge.type-IDLE { background: #fef3c7; color: #92400e; }
-    .badge.type-OVERLOAD { background: #fee2e2; color: #991b1b; }
-    .badge.type-TRIP { background: #ede9fe; color: #5b21b6; }
-    .badge.FAULT { background: #fee2e2; color: #991b1b; }
-    .badge.CORRECTED { background: #e0f2fe; color: #075985; }
-    .badge.OK { background: #d1fae5; color: #065f46; }
-    .badge.WARN { background: #fef3c7; color: #92400e; }
-
-    /* ---------- Alerts ---------- */
-    .alert-card { margin-bottom: 12px; border-left: 4px solid var(--muted); }
-    .alert-card.type-IDLE { border-left-color: var(--warn); }
-    .alert-card.type-OVERLOAD { border-left-color: var(--danger); }
-    .alert-card.type-TRIP { border-left-color: #7c3aed; }
-    .alert-top { display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; align-items: center; }
-    .alert-title { font-weight: 650; font-size: 14.5px; }
-    .alert-meta { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 6px 16px; margin-top: 10px; }
-    .kv span { display: block; color: var(--muted); font-size: 11px; text-transform: uppercase; letter-spacing: .03em; font-weight: 650; }
-    .kv b { font-weight: 600; font-size: 12.5px; }
-    .ack-box { margin-top: 12px; padding-top: 12px; border-top: 1px dashed var(--line); display: grid; grid-template-columns: 1fr auto; gap: 8px; align-items: start; }
-    .ack-note { min-height: 38px; resize: vertical; }
-    .rca {
-      margin: 10px 0 0;
-      padding: 9px 12px;
-      border-left: 3px solid var(--ok);
-      background: #f0fdf4;
-      border-radius: 0 8px 8px 0;
-      font-size: 12.5px;
-    }
-    .rca .by { color: var(--muted); font-size: 11.5px; margin-top: 3px; }
-
-    /* ---------- Tables / reports ---------- */
-    .toolbar { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; flex-wrap: wrap; }
-    .toolbar input[type="date"] { width: auto; }
-    .table-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 10px; background: #fff; }
-    table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
-    th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
-    th { background: #f8fafc; font-size: 11px; text-transform: uppercase; letter-spacing: .035em; color: var(--muted); font-weight: 700; white-space: nowrap; }
-    tr:last-child td { border-bottom: 0; }
-    td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
-    .report-section { margin-top: 22px; }
-    .report-section h3 { font-size: 15px; margin-bottom: 8px; }
-    .tariff-lines { display: flex; flex-direction: column; gap: 2px; font-size: 11.5px; white-space: nowrap; }
-    .top3-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 12px; }
-    .top3-card { background: #fff; border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; box-shadow: var(--shadow); }
-    .top3-card h4 { margin: 0 0 8px; font-size: 13px; }
-    .top3-card ol { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 6px; font-size: 12.5px; }
-    .top3-card .none { color: var(--muted); font-size: 12px; }
-
-    /* ---------- Forms (corrections) ---------- */
-    .form-grid { display: grid; grid-template-columns: 1.2fr 1fr .9fr 2fr auto; gap: 8px; align-items: end; margin-top: 10px; }
-    .form-grid label { display: block; font-size: 11px; font-weight: 650; color: var(--muted); margin-bottom: 4px; text-transform: uppercase; letter-spacing: .03em; }
-    .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
-    @media (max-width: 850px) {
-      .form-grid { grid-template-columns: 1fr 1fr; }
-      .two-col { grid-template-columns: 1fr; }
-      .machine-grid { grid-template-columns: 1fr; }
-    }
-
-    /* ---------- Toast ---------- */
-    .toast {
-      position: fixed;
-      top: 14px;
-      right: 16px;
-      z-index: 50;
-      max-width: 420px;
-      padding: 10px 14px;
-      border-radius: 10px;
-      background: #0f172a;
-      color: #f8fafc;
-      font-size: 12.5px;
-      box-shadow: 0 8px 24px rgba(15, 23, 42, .25);
-    }
-    .toast.error { background: #991b1b; }
-    .toast.success { background: #065f46; }
-  </style>
+  <meta name="description" content="Unit-2 CNC power and energy monitor — local LAN operations console">
+  <title>Unit-2 · Power &amp; Energy Monitor</title>
+  <link rel="stylesheet" href="/static/styles.css">
 </head>
 <body>
 
-<!-- ======================= Login ======================= -->
-<div id="loginView" class="login-wrap">
-  <div class="login-card">
-    <div class="logo">⚡</div>
-    <h1>CNC Power &amp; Energy Monitor</h1>
-    <p class="sub">Unit-2 · 12 CNC machines · 3 cells · local LAN</p>
-    <label for="pinInput">PIN</label>
-    <input id="pinInput" type="password" inputmode="numeric" maxlength="6" autocomplete="off" placeholder="••••">
-    <button id="loginBtn" class="btn primary" type="button">Sign in</button>
-    <div id="loginError" class="error"></div>
-    <div class="hint">
-      <b>Demo users / PINs</b><br>
-      Ramesh · 1111 (supervisor) &nbsp;·&nbsp; Anitha · 2222 (supervisor)<br>
-      Meenakshi · 3333 (maintenance) &nbsp;·&nbsp; Kavitha · 4444 (manager)<br>
-      Prakash · 5555 (IT admin)
+<!-- Icon sprite (no external assets) -->
+<svg xmlns="http://www.w3.org/2000/svg" style="display:none" aria-hidden="true">
+  <symbol id="i-overview" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></symbol>
+  <symbol id="i-alerts" viewBox="0 0 24 24"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9Z"/><path d="M10 21h4"/></symbol>
+  <symbol id="i-reports" viewBox="0 0 24 24"><path d="M4 20V10"/><path d="M10 20V4"/><path d="M16 20v-7"/><path d="M22 20H2"/></symbol>
+  <symbol id="i-faults" viewBox="0 0 24 24"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18v3h3l6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.2-.6-.6-2.2 2.3-2.7Z"/></symbol>
+  <symbol id="i-raw" viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v6c0 1.7 3.6 3 8 3s8-1.3 8-3V5"/><path d="M4 11v6c0 1.7 3.6 3 8 3s8-1.3 8-3v-6"/></symbol>
+  <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 0-2.3 6.3"/><path d="M20 4v7h-7"/></symbol>
+  <symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 16V4"/><path d="m7 9 5-5 5 5"/><path d="M4 16v3h16v-3"/></symbol>
+  <symbol id="i-logout" viewBox="0 0 24 24"><path d="M10 4H4v16h6"/><path d="m15 8 4 4-4 4"/><path d="M19 12H9"/></symbol>
+  <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m8 12 2.7 2.7L16 9.3"/></symbol>
+</svg>
+
+<!-- ============================================================
+     Sign-in
+     ============================================================ -->
+<div id="loginView" class="login-screen">
+  <section class="login-brand" aria-label="About this console">
+    <div class="brand-lockup">
+      <svg class="mark" viewBox="0 0 32 32" aria-hidden="true">
+        <rect x="1" y="1" width="30" height="30" rx="4" fill="#c96a1e"/>
+        <rect x="7.5" y="17" width="3.6" height="8" rx="0.6" fill="#141a1f"/>
+        <rect x="14.2" y="11.5" width="3.6" height="13.5" rx="0.6" fill="#141a1f"/>
+        <rect x="20.9" y="7" width="3.6" height="18" rx="0.6" fill="#141a1f"/>
+      </svg>
+      <div class="brand-copy">
+        <span class="brand-kicker">Unit-2 · CNC cell</span>
+        <span class="brand-title">Power &amp; Energy Monitor</span>
+      </div>
     </div>
-  </div>
+
+    <div class="login-hero">
+      <p class="eyebrow eyebrow-light">Operations console</p>
+      <h1>Every machine.<br>Every shift.<br><em>Accounted for.</em></h1>
+      <p class="lede">Noisy clamp-on meter telemetry turned into trustworthy alerts and time-of-day cost reporting for 12 CNC machines across three cells.</p>
+    </div>
+
+    <dl class="login-facts">
+      <div><dt>Assets</dt><dd>12 CNCs · 3 cells</dd></div>
+      <div><dt>Shifts · IST</dt><dd>A 06–14 · B 14–22 · C 22–06</dd></div>
+      <div><dt>Deployment</dt><dd>Local LAN · SQLite</dd></div>
+    </dl>
+  </section>
+
+  <section class="login-panel">
+    <div class="login-box">
+      <div class="login-copy">
+        <p class="eyebrow">Authorised access</p>
+        <h2>Operator sign-in</h2>
+        <p class="muted">Enter your 4-digit PIN to open the Unit-2 console.</p>
+      </div>
+
+      <form id="loginForm" novalidate>
+        <label for="pinInput">PIN</label>
+        <div class="pin-row">
+          <input id="pinInput" type="password" inputmode="numeric" maxlength="6" autocomplete="off" placeholder="••••" aria-describedby="loginError">
+          <button id="loginBtn" class="btn btn-primary" type="submit">Sign in <svg class="icon" aria-hidden="true"><use href="#i-arrow"></use></svg></button>
+        </div>
+        <div id="loginError" class="form-error" role="alert"></div>
+      </form>
+
+      <div class="roster">
+        <div class="roster-head">
+          <span class="eyebrow">Demo roster</span>
+          <span class="muted">Select a user to fill the PIN</span>
+        </div>
+        <div class="roster-grid" id="rosterGrid">
+          <button type="button" class="roster-user" data-pin="1111">
+            <span class="roster-name">Ramesh</span><span class="roster-role">Supervisor</span><span class="roster-pin">1111</span>
+          </button>
+          <button type="button" class="roster-user" data-pin="2222">
+            <span class="roster-name">Anitha</span><span class="roster-role">Supervisor</span><span class="roster-pin">2222</span>
+          </button>
+          <button type="button" class="roster-user" data-pin="3333">
+            <span class="roster-name">Meenakshi</span><span class="roster-role">Maintenance</span><span class="roster-pin">3333</span>
+          </button>
+          <button type="button" class="roster-user" data-pin="4444">
+            <span class="roster-name">Kavitha</span><span class="roster-role">Manager</span><span class="roster-pin">4444</span>
+          </button>
+          <button type="button" class="roster-user" data-pin="5555">
+            <span class="roster-name">Prakash</span><span class="roster-role">IT Admin</span><span class="roster-pin">5555</span>
+          </button>
+        </div>
+      </div>
+    </div>
+    <p class="login-foot">Unit-2 · Electrical room node · No cloud dependency</p>
+  </section>
 </div>
 
-<!-- ======================= App ======================= -->
-<div id="appView" class="hidden">
-  <header class="topbar">
-    <div class="brand">
-      <div class="logo">⚡</div>
-      <div>
-        <h1>CNC Power &amp; Energy Monitor</h1>
-        <p>Unit-2 · 12 machines · 3 cells · LAN-only · IST</p>
+<!-- ============================================================
+     Application shell
+     ============================================================ -->
+<div id="appView" class="app-shell hidden">
+  <aside class="sidebar">
+    <div class="brand-lockup sidebar-brand">
+      <svg class="mark" viewBox="0 0 32 32" aria-hidden="true">
+        <rect x="1" y="1" width="30" height="30" rx="4" fill="#c96a1e"/>
+        <rect x="7.5" y="17" width="3.6" height="8" rx="0.6" fill="#141a1f"/>
+        <rect x="14.2" y="11.5" width="3.6" height="13.5" rx="0.6" fill="#141a1f"/>
+        <rect x="20.9" y="7" width="3.6" height="18" rx="0.6" fill="#141a1f"/>
+      </svg>
+      <div class="brand-copy">
+        <span class="brand-kicker">Unit-2 · CNC</span>
+        <span class="brand-title">Power Monitor</span>
       </div>
     </div>
-    <div class="top-actions">
-      <span id="userBadge" class="user-badge"></span>
-      <button id="loadSampleBtn" class="btn ghost" type="button" title="Load the brief's messy sample feed (idempotent)">Load sample feed</button>
-      <button id="refreshBtn" class="btn ghost" type="button">Refresh</button>
-      <button id="logoutBtn" class="btn ghost" type="button">Logout</button>
+
+    <nav class="side-nav" aria-label="Primary navigation">
+      <span class="nav-label">Operations</span>
+      <button class="nav-item tab active" data-tab="overview" type="button" aria-current="page">
+        <svg class="icon" aria-hidden="true"><use href="#i-overview"></use></svg><span>Overview</span>
+      </button>
+      <button class="nav-item tab" data-tab="alerts" type="button">
+        <svg class="icon" aria-hidden="true"><use href="#i-alerts"></use></svg><span>Alerts</span>
+        <span id="alertCount" class="nav-count hidden">0</span>
+      </button>
+
+      <span class="nav-label">Analysis</span>
+      <button class="nav-item tab" data-tab="reports" type="button">
+        <svg class="icon" aria-hidden="true"><use href="#i-reports"></use></svg><span>Reports</span>
+      </button>
+
+      <span class="nav-label">Governance</span>
+      <button class="nav-item tab" data-tab="faults" type="button">
+        <svg class="icon" aria-hidden="true"><use href="#i-faults"></use></svg><span>Faults &amp; corrections</span>
+      </button>
+      <button class="nav-item tab" data-tab="raw" type="button">
+        <svg class="icon" aria-hidden="true"><use href="#i-raw"></use></svg><span>Raw telemetry</span>
+      </button>
+    </nav>
+
+    <div class="sidebar-foot">
+      <div class="user-chip">
+        <span id="userInitials" class="avatar">–</span>
+        <div class="user-meta">
+          <span id="userName" class="user-name">—</span>
+          <span id="userRole" class="user-role">—</span>
+        </div>
+      </div>
+      <button id="logoutBtn" class="icon-btn" type="button" title="Sign out" aria-label="Sign out">
+        <svg class="icon" aria-hidden="true"><use href="#i-logout"></use></svg>
+      </button>
     </div>
-  </header>
+  </aside>
 
-  <nav class="tabs" id="tabs">
-    <button class="tab active" data-tab="overview" type="button">Overview</button>
-    <button class="tab" data-tab="alerts" type="button">Alerts <span id="alertCount" class="pill hidden">0</span></button>
-    <button class="tab" data-tab="reports" type="button">Reports</button>
-    <button class="tab" data-tab="faults" type="button">Faults &amp; Corrections</button>
-    <button class="tab" data-tab="raw" type="button">Raw Telemetry</button>
-  </nav>
+  <div class="workspace">
+    <header class="topbar">
+      <div class="page-id">
+        <div class="crumbs">Unit-2 <span class="crumb-sep">/</span> <span id="pageCrumb">Overview</span></div>
+        <h1 id="pageTitle">Plant overview</h1>
+        <p id="pageSubtitle" class="page-subtitle">Live machine states across cells C1–C3</p>
+      </div>
+      <div class="topbar-actions">
+        <span class="env-pill"><span class="env-dot"></span>LAN · local DB</span>
+        <button id="loadSampleBtn" class="btn btn-secondary" type="button" title="Load the brief's messy sample feed (idempotent)">
+          <svg class="icon" aria-hidden="true"><use href="#i-upload"></use></svg>Load sample feed
+        </button>
+        <button id="refreshBtn" class="btn btn-quiet" type="button" title="Refresh data">
+          <svg class="icon" aria-hidden="true"><use href="#i-refresh"></use></svg>Refresh
+        </button>
+      </div>
+    </header>
 
-  <div id="toast" class="toast hidden"></div>
+    <main class="content">
+      <!-- Overview -->
+      <section id="tab-overview" class="tab-panel active">
+        <div class="kpi-bar" id="overviewSummary"></div>
+        <div class="section-head">
+          <div>
+            <p class="eyebrow">Live floor</p>
+            <h2>Machine status by cell</h2>
+          </div>
+          <span id="overviewMeta" class="meta-line"></span>
+        </div>
+        <div id="overviewCells" class="cell-stack"></div>
+      </section>
 
-  <main>
-    <section id="tab-overview" class="tab-panel active">
-      <div class="section-head">
-        <h2>Live machine states</h2>
-        <span id="overviewMeta" class="muted"></span>
-      </div>
-      <div id="overviewSummary" class="summary-grid"></div>
-      <div id="overviewCells" class="cell-grid"></div>
-    </section>
+      <!-- Alerts -->
+      <section id="tab-alerts" class="tab-panel">
+        <div class="alert-layout">
+          <div class="alert-main">
+            <div class="section-head">
+              <div>
+                <p class="eyebrow">Exceptions</p>
+                <h2>Alert inbox</h2>
+              </div>
+              <span id="alertsMeta" class="meta-line"></span>
+            </div>
+            <div id="alertsList" class="alert-list"></div>
+          </div>
+          <aside class="rules-panel" aria-label="Alert detection rules">
+            <p class="eyebrow">Detection rules</p>
+            <h3>Quiet by default.</h3>
+            <p class="muted">Only conditions an operator can act on are raised.</p>
+            <ul class="rule-list">
+              <li>
+                <span class="rule-code">IDLE</span>
+                <div><b>More than 15 minutes</b><p>Spindle or coolant left on. One alert per idle episode.</p></div>
+              </li>
+              <li>
+                <span class="rule-code">OVERLOAD</span>
+                <div><b>Sustained ≥ 60 seconds</b><p>Above rated maximum. Short spindle start-up surges are ignored.</p></div>
+              </li>
+              <li>
+                <span class="rule-code">TRIP</span>
+                <div><b>Odometer resets to zero</b><p>Detected between valid readings of a mapped meter.</p></div>
+              </li>
+            </ul>
+            <div class="rule-note"><b>Sample feed:</b> 0 alerts — the 8-second spike is suppressed and the 10-minute idle sits below the 15-minute threshold.</div>
+          </aside>
+        </div>
+      </section>
 
-    <section id="tab-alerts" class="tab-panel">
-      <div class="section-head">
-        <h2>Alerts</h2>
-        <span id="alertsMeta" class="muted"></span>
-      </div>
-      <div class="note">
-        <b>Anti-alert-storm rules:</b> overload must persist for at least 60 s (an 8 s startup spike is ignored);
-        idle must exceed 15 min per episode; trips are odometer resets on a meter.
-        The brief's sample feed intentionally yields <b>zero alerts</b> — M01 idles only 10 min and its 17.5 kW spike lasts 8 s.
-        Acknowledge open alerts with an RCA note below.
-      </div>
-      <div id="alertsList"></div>
-    </section>
+      <!-- Reports -->
+      <section id="tab-reports" class="tab-panel">
+        <div class="toolbar-panel">
+          <div class="field">
+            <label for="reportDateInput">Shift date (IST)</label>
+            <input type="date" id="reportDateInput">
+          </div>
+          <button id="reportLoadBtn" class="btn btn-primary" type="button">Show report</button>
+          <div class="toolbar-meta">
+            <span class="eyebrow">Reporting week · Mon–Sun</span>
+            <span id="reportMeta" class="meta-line"></span>
+          </div>
+        </div>
+        <div id="reportBody"></div>
+      </section>
 
-    <section id="tab-reports" class="tab-panel">
-      <div class="section-head">
-        <h2>Shift, cell &amp; tariff reports</h2>
-        <span id="reportMeta" class="muted"></span>
-      </div>
-      <div class="toolbar">
-        <label class="muted" for="reportDateInput">Report date (shift-attribution date, IST)</label>
-        <input type="date" id="reportDateInput">
-        <button id="reportLoadBtn" class="btn primary" type="button">Show report</button>
-        <span class="muted">Week runs Mon–Sun (IST). Empty dates show zeros until telemetry exists.</span>
-      </div>
-      <div id="reportBody"></div>
-    </section>
+      <!-- Faults & corrections -->
+      <section id="tab-faults" class="tab-panel">
+        <div class="section-head">
+          <div>
+            <p class="eyebrow">Data integrity</p>
+            <h2>Faults, corrections &amp; meter assignments</h2>
+          </div>
+          <span id="faultsMeta" class="meta-line"></span>
+        </div>
+        <div class="callout">
+          <b>Append-only by design.</b> Raw packets can never be edited. Faults (<span class="mono">-999</span> / <span class="mono">null</span>) are stored and counted here, but excluded from kWh, cost and peak-kW reports. Manual corrections live in a separate ledger with <b>who</b> and <b>why</b>, and are folded into reports and alerts at read time.
+        </div>
+        <div id="faultsBody"></div>
+      </section>
 
-    <section id="tab-faults" class="tab-panel">
-      <div class="section-head">
-        <h2>Faults, corrections &amp; meter mappings</h2>
-        <span id="faultsMeta" class="muted"></span>
-      </div>
-      <div class="note">
-        Raw packets are <b>append-only</b> and can never be edited. Faults (<span class="mono">-999</span> / <span class="mono">null</span>)
-        are stored and counted here but excluded from kWh, cost and peak-kW reports.
-        Manual corrections are separate ledger entries with <b>who</b> and <b>why</b>, folded into reports/alerts at read time.
-      </div>
-      <div id="faultsBody"></div>
-    </section>
+      <!-- Raw telemetry -->
+      <section id="tab-raw" class="tab-panel">
+        <div class="toolbar-panel">
+          <label class="search-box" for="rawSearch">
+            <svg class="icon" aria-hidden="true"><use href="#i-search"></use></svg>
+            <input id="rawSearch" type="search" placeholder="Filter packet, meter or machine…" autocomplete="off">
+          </label>
+          <div class="segmented" id="rawFilter" role="group" aria-label="Filter packets">
+            <button type="button" class="seg-btn active" data-filter="all">All</button>
+            <button type="button" class="seg-btn" data-filter="valid">Valid</button>
+            <button type="button" class="seg-btn" data-filter="fault">Faults</button>
+            <button type="button" class="seg-btn" data-filter="corrected">Corrected</button>
+          </div>
+          <span id="rawMeta" class="meta-line"></span>
+        </div>
+        <div class="callout">
+          <b>Raw vs effective.</b> Stored UTC timestamps are normalised from mixed <span class="mono">Z</span> / <span class="mono">+05:30</span> inputs. <b>Raw</b> columns are exactly what the gateway sent; <b>effective</b> columns include ledger corrections and drive reports and alerts. Duplicate <span class="mono">packet_id</span>s are ignored on ingest (first write wins).
+        </div>
+        <div id="rawBody"></div>
+      </section>
+    </main>
+  </div>
 
-    <section id="tab-raw" class="tab-panel">
-      <div class="section-head">
-        <h2>Raw telemetry (append-only)</h2>
-        <span id="rawMeta" class="muted"></span>
-      </div>
-      <div class="note">
-        Stored UTC timestamps are normalised from mixed <span class="mono">Z</span> / <span class="mono">+05:30</span> inputs.
-        <b>Raw</b> columns are what the gateway sent; <b>Effective</b> columns include ledger corrections and drive reports/alerts.
-        Duplicate <span class="mono">packet_id</span>s are ignored on ingest (first write wins).
-      </div>
-      <div id="rawBody"></div>
-    </section>
-  </main>
+  <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
 </div>
 
 <script src="/static/app.js"></script>
