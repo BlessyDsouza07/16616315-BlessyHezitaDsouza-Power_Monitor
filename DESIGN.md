@@ -44,9 +44,10 @@ packets and duplicates harmless and keeps a single source of truth. Dataset is s
 
 ## 3. Time, shifts and tariffs
 - All timestamps normalised to UTC (fixed-width ISO string) on ingest; input `Z` and `+05:30`
-  both handled. Business logic converts to **IST (+05:30, no DST)**.
+  both handled (naive timestamps are assumed IST). Business logic converts to **IST (+05:30, no DST)**.
 - Shifts (IST): **A 06:00–14:00, B 14:00–22:00, C 22:00–06:00** attributed to the shift's start
-  calendar day (so 00:00–06:00 belongs to previous day's C shift).
+  calendar day (so 00:00–06:00 belongs to previous day's C shift). Reports group by this shift
+  attribution date: report D = A(D) + B(D) + C(D) (where C(D) ends 06:00 on D+1).
 - Tariffs (IST): **Peak 18:00–22:00 @ Rs 10.50**, **Normal 06:00–18:00 @ Rs 8.00**,
   **Off-peak 22:00–06:00 @ Rs 6.00** per kWh.
 

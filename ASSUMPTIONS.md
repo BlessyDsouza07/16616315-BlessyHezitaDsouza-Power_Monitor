@@ -1,7 +1,8 @@
 # ASSUMPTIONS
 
 1. **Timezone** — timestamps with `Z` are UTC; offsets (e.g. `+05:30`) are honoured and converted
-   to UTC for storage. All shift/tariff calculations use IST (+05:30, no DST).
+   to UTC for storage. Naive timestamps (no offset) are assumed to be IST, the plant's local time.
+   All shift/tariff calculations use IST (+05:30, no DST).
 2. **Canonical timestamp format** — stored as UTC `YYYY-MM-DDTHH:MM:SS.ffffffZ` so lexicographic
    and chronological order agree.
 3. **Duplicates** — `packet_id` is the idempotency key. First write wins; later packets with the
@@ -47,10 +48,12 @@
     counter). A new meter's first reading is a baseline, not a reset. Meter fault packets count as
     faults, not machine trips.
 16. **Shifts** — A 06:00–14:00, B 14:00–22:00, C 22:00–06:00 IST. C shift is attributed to the
-    calendar date on which it started (00:00–06:00 belongs to the previous day). A report for a
-    date covers 00:00–24:00 IST that date, which includes the 00:00–06:00 tail of that day's C
-    shift and the 22:00–24:00 head of the same day's C shift.
-17. **Week** — Monday 00:00 IST through Sunday 24:00 IST containing the report date.
+    calendar date on which it started (00:00–06:00 belongs to the previous day's C shift).
+    Reports and top-3 groupings use this shift attribution date: a report dated D contains
+    A(D) 06:00–14:00, B(D) 14:00–22:00 and C(D) 22:00 D–06:00 D+1. The 00:00–06:00 segment of
+    calendar date D belongs to shift C of D-1 and appears in report D-1.
+17. **Week** — Monday through Sunday by shift attribution date containing the report date (a C
+    shift that starts Sunday 22:00 and ends Monday 06:00 belongs to the week ending Sunday).
 18. **Top wasting machines** — ranked by idle kWh (descending), tie-broken by idle cost and
     machine id; machines with zero idle waste are omitted; up to 3 returned.
 19. **Peak kW** — maximum valid effective `kw` observed in the report period; faults excluded.
@@ -60,6 +63,6 @@
     All users can view; manager is read-only for ack/corrections.
 21. **Persistence** — SQLite file `data/power_monitor.db` (override with `POWER_MONITOR_DB`).
     Schema, seed machines, meter assignments and users are created automatically on startup.
-22. **Sample feed** — the brief's 13 entries include one duplicate, so 12 unique packets; they
+22. **Sample feed** — the brief's 12 entries include one duplicate, so 11 unique packets; they
     are loaded via `POST /api/sample/load` or `python -m app.load_sample`. Loading is idempotent.
 23. **UI language/currency** — English, Rs (INR), IST display.
