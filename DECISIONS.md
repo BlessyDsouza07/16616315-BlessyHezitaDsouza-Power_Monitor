@@ -161,6 +161,18 @@
 - **Why:** avoids an empty default report after loading the sample feed (2026-11-10).
 - **Revisit if:** operators need "today" live view independent of historical sample data.
 
+### ADR-13 — UI visual language: industrial operations console
+- **Decision:** custom local design system in `app/static/styles.css` — graphite control rail,
+  warm paper canvas, burnt-amber accent, DIN-style display + tabular mono data type, inline SVG
+  icon sprite, split sign-in with operator roster, load bars on machine cards, dense data tables
+  and ranked idle-waste cards. No external fonts, CSS frameworks or CDNs.
+- **Alternatives:** generic component-library dashboard (felt templated/AI-generated), dark neon
+  analytics theme (weaker for shop-floor readability), external CDN fonts (breaks LAN-only rule).
+- **Why:** reads like a purpose-built plant monitoring product while keeping every API contract
+  and workflow unchanged; consistent tokens, focus states, aria labels and responsive layout
+  from desktop to phone-width.
+- **Revisit if:** plant brand guidelines or a formal component library are supplied.
+
 ## 3. Where the AI was wrong and how I caught it
 *(This section records real issues observed while building; keep appending as work continues.)*
 

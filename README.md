@@ -191,8 +191,9 @@ q4-power-monitor/
 │   ├── main.py            ← FastAPI app + routes + static UI
 │   ├── load_sample.py     ← CLI sample loader
 │   └── static/
-│       ├── index.html
-│       └── app.js
+│       ├── index.html      ← app shell + login markup + inline SVG icon sprite
+│       ├── styles.css      ← local design system (tokens, layout, responsive rules)
+│       └── app.js          ← API calls, view rendering, filters, ack/correction flows
 ├── tests/
 │   └── test_edge_cases.py
 └── data/                  ← runtime SQLite DB (gitignored)
