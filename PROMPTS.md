@@ -51,6 +51,11 @@ now as per the plan what is let to be done? [log this]
 For the final write up part add a .docx file to the repo which I can fill later on. commit this. [Log it]
 ```
 
+### Entry 10 — Final write-up content
+```
+"Read the stakeholders notes and understood the problems based on that I generated a plan then I got the AI to build it. Used Python/FlaskAPI, HTML/JS/CSS, SQLite for building it. Trade offs were that time-based splitting and held machine state are reasonable approximations for spaced readings and energy used just before a meter reset can't be recovered. Verified it by 13 tests passing. Not used Docker and notifications." Upload exactly this to the blank Write up file in the repo. remove everything that is there and only upload this. commit and log
+```
+
 ---
 
 ## Notes on tool usage
